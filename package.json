@@ -1,0 +1,26 @@
+{
+  "name": "orbit402",
+  "version": "1.0.0",
+  "description": "Orbit402 — Autonomous HTTP 402 (x402) AI-Agent Payment Rail, Stellar DEX Path Router, Soroban Fee/Ledger Telemetry & Multi-Sig Security Workbench",
+  "type": "module",
+  "scripts": {
+    "start": "node server/x402-server.mjs",
+    "demo": "node cli/agent-pay.mjs",
+    "test": "node --test test/orbit402.test.mjs",
+    "serve": "npx --yes serve -l 4174 ."
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "x402",
+    "http-402",
+    "ai-agents",
+    "payments",
+    "dex",
+    "path-payments"
+  ],
+  "license": "MIT"
+}

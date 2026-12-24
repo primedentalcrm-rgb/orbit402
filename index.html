@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit402 — Autonomous x402 AI-Agent Payment Rail &amp; Stellar Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="orbit-dot"></span>
+      <div>
+        <h1>Orbit402</h1>
+        <p class="subtitle">Autonomous HTTP 402 (x402) AI-Agent Payments · Stellar DEX Paths · Soroban Telemetry · Multi-Sig Guard</p>
+      </div>
+    </div>
+
+    <div class="tele-strip">
+      <div class="tele-item"><span class="tele-k">MAINNET LEDGER</span><span class="tele-v mono gold" id="teleLedger">--</span></div>
+      <div class="tele-item"><span class="tele-k">PROTOCOL</span><span class="tele-v mono cyan" id="teleProto">--</span></div>
+      <div class="tele-item"><span class="tele-k">CLOSE TIME</span><span class="tele-v mono ok" id="teleClose">--</span></div>
+      <div class="tele-item"><span class="tele-k">P50 FEE</span><span class="tele-v mono" id="teleFee">--</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="x402" role="tab">Live x402 Agent PayRail (Testnet)</button>
+    <button class="tab" data-tab="paths" role="tab">Mainnet DEX Path Router</button>
+    <button class="tab" data-tab="telemetry" role="tab">Soroban &amp; Horizon Telemetry</button>
+    <button class="tab" data-tab="guard" role="tab">Multi-Sig &amp; Trustline Guard</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: LIVE X402 AGENT PAYMENT RAIL -->
+    <section class="panel active" id="tab-x402">
+      <div class="panel-head">
+        <div>
+          <h2>Autonomous HTTP 402 (x402) Payment Flow on Live Stellar Testnet</h2>
+          <p class="muted">Real Ed25519 wallets, Friendbot funding, on-chain XLM settlement with unique invoice memo, Horizon verification, and replay protection.</p>
+        </div>
+        <div class="search-bar">
+          <button id="fundWalletsBtn" class="btn btn-secondary">1. Create &amp; Fund Agent + Merchant (Friendbot)</button>
+          <button id="runX402Btn" class="btn btn-primary" disabled>2. Run Autonomous x402 Pay &amp; Verify</button>
+        </div>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-step" id="step1"><span class="mono gold">STEP 01 · 402</span><strong>Invoice Challenge</strong><span class="muted small" id="s1Sub">GET /api/v1/oracle → HTTP 402</span></div>
+        <div class="flow-step" id="step2"><span class="mono cyan">STEP 02 · SIGN</span><strong>On-Chain XLM Tx</strong><span class="muted small" id="s2Sub">Ed25519 + Memo.text(nonce)</span></div>
+        <div class="flow-step" id="step3"><span class="mono ok">STEP 03 · VERIFY</span><strong>Horizon Check</strong><span class="muted small" id="s3Sub">Verify to, amount, memo &amp; status</span></div>
+        <div class="flow-step" id="step4"><span class="mono gold">STEP 04 · 200 OK</span><strong>Paid Data + Anti-Replay</strong><span class="muted small" id="s4Sub">Settle data &amp; block tx reuse (409)</span></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Active Testnet Wallets &amp; Endpoint</h3>
+            <span class="badge mono" id="sdkBadge">SDK v17.5.0</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-box"><span class="k">AI Agent Wallet</span><span class="v mono small" id="agentAddr">Not initialized</span></div>
+            <div class="kv-box"><span class="k">Merchant Receiver</span><span class="v mono small" id="merchantAddr">Not initialized</span></div>
+            <div class="kv-box"><span class="k">Paid API Resource</span>
+              <select id="x402RouteSelect" class="input mono small" style="width:100%;margin-top:4px;padding:6px;">
+                <option value="/api/v1/oracle|0.25">/api/v1/oracle — 0.25 XLM (Live Mainnet Price Oracle)</option>
+                <option value="/api/v1/paths|0.50">/api/v1/paths — 0.50 XLM (DEX Strict-Send Quote)</option>
+                <option value="/api/v1/telemetry|0.10">/api/v1/telemetry — 0.10 XLM (Soroban &amp; Fee Feed)</option>
+              </select>
+            </div>
+            <div class="kv-box"><span class="k">Verified On-Chain Proof</span><span class="v mono small" id="lastTxLink">Awaiting payment...</span></div>
+          </div>
+          <div style="margin-top:12px;" class="risk-row">
+            <span class="badge badge-ok">VERIFIED CLI TX</span>
+            <span class="small">Reference Testnet x402 settlement (Ledger #6421458): <a class="mono" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/59cf3f18edef67a27078a530b8e49a9a5d71e32e1c3fc0ab26d8ada53d2c09c2">59cf3f18...d2c09c2 ↗</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Live x402 Protocol Transcript</h3>
+            <button id="replayTestBtn" class="btn btn-sm" disabled>Test Replay (409)</button>
+          </div>
+          <pre class="log-box mono" id="x402Log">Click "1. Create & Fund Agent + Merchant (Friendbot)" to provision live Stellar Testnet keypairs, or run locally via:
+  npm run demo</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STELLAR MAINNET DEX PATH ROUTER -->
+    <section class="panel" id="tab-paths">
+      <div class="panel-head">
+        <div>
+          <h2>Stellar Mainnet Native DEX &amp; Liquidity Pool Path Router</h2>
+          <p class="muted">Real-time <code>/paths/strict-send</code> routing across Stellar orderbooks and AMM liquidity pools for USDC, EURC, yXLM, and XLM.</p>
+        </div>
+        <button id="findPathsBtn" class="btn btn-primary">Find Best Paths</button>
+      </div>
+
+      <div class="card search-bar">
+        <select id="pathSrc" class="input">
+          <option value="XLM" selected>XLM (Native)</option>
+          <option value="USDC">USDC (Circle)</option>
+          <option value="EURC">EURC (Circle)</option>
+          <option value="yXLM">yXLM (Ultra)</option>
+        </select>
+        <span class="mono muted">→</span>
+        <select id="pathDst" class="input">
+          <option value="USDC" selected>USDC (Circle)</option>
+          <option value="XLM">XLM (Native)</option>
+          <option value="EURC">EURC (Circle)</option>
+          <option value="yXLM">yXLM (Ultra)</option>
+        </select>
+        <input id="pathAmt" class="input mono" type="number" step="any" min="0.1" value="100" style="max-width:160px;" />
+        <div class="preset-row">
+          <button class="chip" data-path-amt="10">10</button>
+          <button class="chip" data-path-amt="100">100</button>
+          <button class="chip" data-path-amt="1000">1,000</button>
+        </div>
+      </div>
+
+      <div class="grid-4" id="pathMetrics">
+        <div class="card metric"><span class="metric-label">Best Output</span><span class="metric-val mono gold" id="bestOut">--</span><span class="metric-sub" id="bestPair">--</span></div>
+        <div class="card metric"><span class="metric-label">Effective Rate</span><span class="metric-val mono cyan" id="bestRate">--</span><span class="metric-sub">net after DEX spread</span></div>
+        <div class="card metric"><span class="metric-label">Optimal Route</span><span class="metric-val mono ok" id="bestHops" style="font-size:1.08rem;">--</span><span class="metric-sub" id="pathCountSub">--</span></div>
+        <div class="card metric"><span class="metric-label">Horizon RTT</span><span class="metric-val mono" id="pathRtt">--</span><span class="metric-sub">horizon.stellar.org</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Candidate Atomic Path-Payment Routes</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Route Hops</th><th>Input</th><th>Guaranteed Output</th><th>Effective Rate</th><th>Delta vs Best</th></tr></thead>
+            <tbody id="pathsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SOROBAN & HORIZON TELEMETRY -->
+    <section class="panel" id="tab-telemetry">
+      <div class="panel-head">
+        <div>
+          <h2>Soroban RPC &amp; Horizon Ledger Finality Telemetry</h2>
+          <p class="muted">Live ledger close intervals, capacity utilization, stroops fee percentiles, and Soroban RPC node version.</p>
+        </div>
+        <div class="search-bar">
+          <select id="teleNetSelect" class="input">
+            <option value="mainnet" selected>Stellar Mainnet</option>
+            <option value="testnet">Stellar Testnet (Soroban Protocol 30)</option>
+          </select>
+          <button id="refreshTeleBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card metric"><span class="metric-label">Fee P50 / P90</span><span class="metric-val mono gold" id="feeP50P90">--</span><span class="metric-sub">stroops per op</span></div>
+        <div class="card metric"><span class="metric-label">Fee P99 / Max</span><span class="metric-val mono cyan" id="feeP99Max">--</span><span class="metric-sub" id="capSub">--</span></div>
+        <div class="card metric"><span class="metric-label">Avg Ledger Close</span><span class="metric-val mono ok" id="avgCloseVal">--</span><span class="metric-sub">deterministic finality</span></div>
+        <div class="card metric"><span class="metric-label">Soroban RPC</span><span class="metric-val mono" id="soroVerVal" style="font-size:1.05rem;">--</span><span class="metric-sub" id="soroHealthSub">--</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Recent 15 Ledgers — Close Interval (Seconds) &amp; Operations</h3>
+          <span class="badge mono" id="ledgerRangeBadge">--</span>
+        </div>
+        <div id="ledgerChartWrap" class="chart-wrap"><div class="muted mono small">Loading live Stellar ledgers...</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MULTI-SIG & TRUSTLINE SECURITY GUARD -->
+    <section class="panel" id="tab-guard">
+      <div class="panel-head">
+        <div>
+          <h2>Smart-Account Delegation, Multi-Sig &amp; Trustline Security Auditor</h2>
+          <p class="muted">Inspect any Stellar account's signers, weight thresholds, lock-out risks, reserve XLM, issuer clawback flags, and recent transactions.</p>
+        </div>
+      </div>
+
+      <div class="card search-bar">
+        <select id="guardNet" class="input" style="max-width:170px;">
+          <option value="testnet" selected>Testnet</option>
+          <option value="mainnet">Mainnet</option>
+        </select>
+        <input id="guardAddr" class="input mono" type="text" value="GCDMRAXNX5JG5IQCN3T54M2NMY3FWSOJZDUXKBQK6WW7SEMWW6NQ3AQS" placeholder="Stellar Public Key (G...)..." />
+        <button class="chip" data-guard-net="testnet" data-guard-addr="GCDMRAXNX5JG5IQCN3T54M2NMY3FWSOJZDUXKBQK6WW7SEMWW6NQ3AQS">Orbit402 Merchant (Testnet)</button>
+        <button class="chip" data-guard-net="mainnet" data-guard-addr="GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN">Circle USDC Issuer (Mainnet)</button>
+        <button id="auditAcctBtn" class="btn btn-primary">Audit Account</button>
+      </div>
+
+      <div id="guardOut" class="result-stack"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Orbit402 · Open-Source Stellar x402 Payment Rail &amp; Developer Workbench</span>
+    <span class="mono">Built for Stellar Hacks: Full Orbit (Dec 2026)</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
